@@ -277,7 +277,7 @@ const authLink = new URLSearchParams(location.hash.slice(1));
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const fmt = (v, d) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: 2 });
-const P = n => '₱' + fmt(n, 2);
+const P = n => ('₱' + fmt(n, 2)).replace('₱-', '-₱');   // -₱5.00, not ₱-5.00
 const N = v => fmt(v, 0);
 const day = d => d.toLocaleDateString('en-CA');
 let items = [], cat = 'All', cart = {}, custom = {}, cur = null, openOrders = [];
@@ -546,7 +546,7 @@ $('drawer').addEventListener('click', e => { const b = e.target.closest('button'
   if (b && isOffline() && !['tSell', 'tOrders', 'tRcpt', 'tShift', 'tExp', 'logout'].includes(b.id)) { e.stopPropagation(); alert('This screen needs internet. While offline you can use Sell, Unpaid orders, Receipts, Cash shift and Expenses; what you save is sent automatically when you are back online.'); } }, true);
 // C15: pick up new versions of the app. While online, check every few minutes and whenever the app comes back on screen;
 // when a newer version is on the website, show a bar. Tapping it reloads (never by itself, so an order is never lost).
-const APP_V = 'a1';
+const APP_V = 'a2';
 const updBar = document.createElement('div'); updBar.hidden = true;
 updBar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:60;background:#5d3a24;color:#fff;padding:12px;text-align:center;font-weight:600;cursor:pointer';
 updBar.textContent = '⬆ New version of the POS is ready. Tap here to update.'; document.body.appendChild(updBar);
@@ -944,7 +944,7 @@ function renderGrid() {
     b.style.backgroundColor = col || TILES[[...new Set(items.map(i => i.category))].indexOf(v0.category) % TILES.length];
     if (col && ((n => 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255))(parseInt(col.slice(1), 16)) < 140)) b.classList.add('dark');
     if (img) b.style.backgroundImage = 'url("' + img + '")';
-    b.innerHTML = `<div class="cap">${esc(v0.name)}<small>${vs.length > 1 ? vs.map(v => esc(v.size)).join(' / ') : esc(v0.size)} · ${ps.length ? (vs.length > 1 ? 'from ' : '') + P(Math.min(...ps)) : 'Ask price'}</small></div>`;
+    b.innerHTML = `<div class="cap">${esc(v0.name)}<small>${vs.length > 1 ? vs.map(v => esc(v.size)).join(' / ') : esc(v0.size)}${vs.length > 1 || v0.size ? ' · ' : ''}${ps.length ? (vs.length > 1 ? 'from ' : '') + P(Math.min(...ps)) : 'Ask price'}</small></div>`;
     b.onclick = () => vs.length === 1 ? tap(v0) : pick(vs); $('grid').appendChild(b);
   });
 }
